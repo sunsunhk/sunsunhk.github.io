@@ -5,8 +5,6 @@
 (function () {
   'use strict';
 
-  const CONTACT_EMAIL = 'ymng.cop@gmail.com';
-
   function formatHKD(num) {
     return 'HK$' + Number(num).toLocaleString('en-HK');
   }
@@ -268,7 +266,6 @@
   const resultBox = document.getElementById('form-result');
   const previewTextEl = document.getElementById('inquiry-preview-text');
   const copyBtn = document.getElementById('copy-inquiry-btn');
-  const mailtoLink = document.getElementById('mailto-inquiry-link');
 
   function setError(id, msg) {
     const el = document.getElementById(id);
@@ -316,11 +313,6 @@
       ].join('\n');
 
       if (previewTextEl) previewTextEl.textContent = summary;
-      if (mailtoLink) {
-        const subject = encodeURIComponent(`【莘莘學社預約查詢】${parentName} - ${interestProgram}`);
-        const body = encodeURIComponent(summary);
-        mailtoLink.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-      }
       if (resultBox) {
         resultBox.classList.add('is-visible');
         resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

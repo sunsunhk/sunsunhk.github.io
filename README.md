@@ -17,5 +17,4 @@
 
 ## 快速更新聯絡資料
 
-- 更改電郵：修改 `index.html` 中的 `mailto:ymng.cop@gmail.com` 及 `app.js` 頂部的 `CONTACT_EMAIL`。
-- 加入 WhatsApp 號碼或南豐中心詳細室號：修改 `index.html` 中 `#contact` 區塊內的聯絡資訊卡片即可。
+- 加入官方電郵、WhatsApp 號碼或南豐中心詳細室號：修改 `index.html` 中 `#contact` 區塊內的聯絡資訊卡片即可。
