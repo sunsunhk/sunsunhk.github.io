@@ -41,39 +41,40 @@
 
   function updateCardPrices() {
     programCards.forEach((card) => {
+      const labelEl = card.querySelector('.price-label');
+      const valueEl = card.querySelector('.price-value');
+      const noteEl = card.querySelector('.price-note');
+      if (!labelEl || !valueEl || !noteEl) return;
+
+      // Quote-on-request card (Parent workshops / school talks)
+      if (card.dataset.quote === 'true') {
+        labelEl.textContent = '合作收費';
+        valueEl.textContent = '歡迎查詢報價';
+        noteEl.textContent = '按主題、時數及人數度身報價（含講義及教材）';
+        return;
+      }
+
       const std = Number(card.dataset.std || 0);
       const grs = Number(card.dataset.grs || std);
       const unit = card.dataset.unit || '';
       const hasDiscount = grs < std;
 
-      const labelEl = card.querySelector('.price-label');
-      const valueEl = card.querySelector('.price-value');
-      const noteEl = card.querySelector('.price-note');
-
-      if (!labelEl || !valueEl || !noteEl) return;
-
       if (activeTier === 'grassroots' && hasDiscount) {
         const diff = std - grs;
-        const pct = Math.round((diff / std) * 100);
         labelEl.textContent = '基層家庭優惠價';
         valueEl.innerHTML = `${formatHKD(grs)}<span class="price-unit">${unit}</span>`;
-        noteEl.textContent = `原價 ${formatHKD(std)} · 社企補貼節省 ${formatHKD(diff)}（減免 ${pct}%）`;
+        noteEl.textContent = `原價 ${formatHKD(std)} · 節省 ${formatHKD(diff)}`;
       } else if (activeTier === 'grassroots' && !hasDiscount) {
         labelEl.textContent = '統一收費';
         valueEl.innerHTML = `${formatHKD(std)}<span class="price-unit">${unit}</span>`;
-        noteEl.textContent = card.dataset.id === 'parent-workshop'
-          ? 'NGO／學校合辦可另議優惠方案'
-          : '透明統一時薪收費，不設額外中介費';
+        noteEl.textContent = '透明統一時薪收費，不設額外中介費';
       } else {
         labelEl.textContent = card.dataset.id === 'home-tutor' ? '標準時薪' : '標準收費';
         valueEl.innerHTML = `${formatHKD(std)}<span class="price-unit">${unit}</span>`;
         if (hasDiscount) {
-          const pct = Math.round(((std - grs) / std) * 100);
-          noteEl.textContent = `基層家庭優惠 ${formatHKD(grs)}（減免 ${pct}%）`;
+          noteEl.textContent = `基層家庭優惠 ${formatHKD(grs)}${unit.replace('（4堂）', '').replace('（1小時）', '')}`;
         } else {
-          noteEl.textContent = card.dataset.id === 'parent-workshop'
-            ? '含工作坊講義印刷及工具教材'
-            : '透明統一收費，不設額外中介費';
+          noteEl.textContent = '透明統一收費，不設額外中介費';
         }
       }
     });
@@ -123,9 +124,13 @@
       const name = card.dataset.name || '';
       interestInput.value = name;
       if (feeTypeSelect) {
-        feeTypeSelect.value = activeTier === 'grassroots'
-          ? '基層家庭優惠價（查詢申請）'
-          : '標準收費';
+        if (card.dataset.quote === 'true') {
+          feeTypeSelect.value = '家長工作坊／學校機構報價';
+        } else {
+          feeTypeSelect.value = activeTier === 'grassroots'
+            ? '基層家庭優惠價（查詢申請）'
+            : '標準收費';
+        }
       }
       document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
       setTimeout(() => interestInput.focus(), 450);
@@ -133,7 +138,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     4. Interactive Monthly Fee & Subsidy Estimator
+     4. Interactive Monthly Fee Estimator
      ------------------------------------------------------------------------ */
   const calcGrassrootsToggle = document.getElementById('calc-grassroots-toggle');
   const calcOptionRows = document.querySelectorAll('.calc-option');
@@ -179,7 +184,7 @@
 
     if (summaryTierEl) {
       summaryTierEl.textContent = isGrassroots
-        ? '目前套用：基層家庭優惠價（社企雙軌津貼）'
+        ? '目前套用：基層家庭優惠價'
         : '目前套用：標準收費';
     }
 
@@ -232,8 +237,8 @@
       if (notesTextarea && lastCalcSummary.items.length > 0) {
         const tierLabel = lastCalcSummary.isGrassroots ? '基層家庭優惠價' : '標準收費';
         notesTextarea.value = `【學費試算組合】${tierLabel}｜預算每月合計 ${formatHKD(lastCalcSummary.total)}` +
-          (lastCalcSummary.saving > 0 ? `（含社企津貼節省 ${formatHKD(lastCalcSummary.saving)}）` : '') +
-          '。希望預約初步諮詢及了解時間表。';
+          (lastCalcSummary.saving > 0 ? `（基層優惠節省 ${formatHKD(lastCalcSummary.saving)}）` : '') +
+          '。希望預約初步諮詢及了解名額。';
       }
       document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
       setTimeout(() => document.getElementById('parent-name')?.focus(), 450);
@@ -303,7 +308,7 @@
       if (!valid) return;
 
       const summary = [
-        '【莘莘學社 SUN SUN LEARNING CENTER 預約／查詢】',
+        '【莘莘學社 SUN SUN LEARNING CENTER 課程查詢／預約】',
         `聯絡人：${parentName}`,
         `聯絡電話／WhatsApp：${contactPhone}`,
         `學生年級／對象：${childGrade}`,
