@@ -32,53 +32,10 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Program Category Filter & Standard / Grassroots Pricing Switch
+     2. Program Category Filter
      ------------------------------------------------------------------------ */
   const filterButtons = document.querySelectorAll('.filter-btn');
-  const tierButtons = document.querySelectorAll('.tier-btn');
   const programCards = document.querySelectorAll('.program-card');
-  let activeTier = 'standard';
-
-  function updateCardPrices() {
-    programCards.forEach((card) => {
-      const labelEl = card.querySelector('.price-label');
-      const valueEl = card.querySelector('.price-value');
-      const noteEl = card.querySelector('.price-note');
-      if (!labelEl || !valueEl || !noteEl) return;
-
-      // Quote-on-request card (Parent workshops / school talks)
-      if (card.dataset.quote === 'true') {
-        labelEl.textContent = '合作收費';
-        valueEl.textContent = '歡迎查詢報價';
-        noteEl.textContent = '按主題、時數及人數度身報價（含講義及教材）';
-        return;
-      }
-
-      const std = Number(card.dataset.std || 0);
-      const grs = Number(card.dataset.grs || std);
-      const unit = card.dataset.unit || '';
-      const hasDiscount = grs < std;
-
-      if (activeTier === 'grassroots' && hasDiscount) {
-        const diff = std - grs;
-        labelEl.textContent = '基層家庭優惠價';
-        valueEl.innerHTML = `${formatHKD(grs)}<span class="price-unit">${unit}</span>`;
-        noteEl.textContent = `原價 ${formatHKD(std)} · 節省 ${formatHKD(diff)}`;
-      } else if (activeTier === 'grassroots' && !hasDiscount) {
-        labelEl.textContent = '統一收費';
-        valueEl.innerHTML = `${formatHKD(std)}<span class="price-unit">${unit}</span>`;
-        noteEl.textContent = '透明統一時薪收費，不設額外中介費';
-      } else {
-        labelEl.textContent = card.dataset.id === 'home-tutor' ? '標準時薪' : '標準收費';
-        valueEl.innerHTML = `${formatHKD(std)}<span class="price-unit">${unit}</span>`;
-        if (hasDiscount) {
-          noteEl.textContent = `基層家庭優惠 ${formatHKD(grs)}${unit.replace('（4堂）', '').replace('（1小時）', '')}`;
-        } else {
-          noteEl.textContent = '透明統一收費，不設額外中介費';
-        }
-      }
-    });
-  }
 
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -96,20 +53,6 @@
     });
   });
 
-  tierButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeTier = btn.dataset.tier || 'standard';
-      tierButtons.forEach((b) => {
-        const isCurrent = b === btn;
-        b.classList.toggle('is-active', isCurrent);
-        b.setAttribute('aria-pressed', String(isCurrent));
-      });
-      updateCardPrices();
-    });
-  });
-
-  updateCardPrices();
-
   /* ------------------------------------------------------------------------
      3. Quick Select Program -> Scroll & Prefill Contact Form
      ------------------------------------------------------------------------ */
@@ -124,13 +67,9 @@
       const name = card.dataset.name || '';
       interestInput.value = name;
       if (feeTypeSelect) {
-        if (card.dataset.quote === 'true') {
-          feeTypeSelect.value = '家長工作坊／學校機構報價';
-        } else {
-          feeTypeSelect.value = activeTier === 'grassroots'
-            ? '基層家庭優惠價（查詢申請）'
-            : '標準收費';
-        }
+        feeTypeSelect.value = card.dataset.quote === 'true'
+          ? '家長工作坊／學校機構報價'
+          : '一般課程查詢';
       }
       document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
       setTimeout(() => interestInput.focus(), 450);
@@ -140,21 +79,15 @@
   /* ------------------------------------------------------------------------
      4. Interactive Monthly Fee Estimator
      ------------------------------------------------------------------------ */
-  const calcGrassrootsToggle = document.getElementById('calc-grassroots-toggle');
   const calcOptionRows = document.querySelectorAll('.calc-option');
   const summaryListEl = document.getElementById('calc-summary-list');
-  const summaryTierEl = document.getElementById('summary-tier-text');
   const totalAmountEl = document.getElementById('calc-total-amount');
-  const savingRowEl = document.getElementById('calc-saving-row');
-  const savingAmountEl = document.getElementById('calc-saving-amount');
   const applyCalcBtn = document.getElementById('apply-calc-to-form-btn');
 
-  let lastCalcSummary = { items: [], total: 0, saving: 0, isGrassroots: false };
+  let lastCalcSummary = { items: [], total: 0 };
 
   function recalculateEstimate() {
-    const isGrassroots = Boolean(calcGrassrootsToggle && calcGrassrootsToggle.checked);
     let total = 0;
-    let totalStd = 0;
     const selectedItems = [];
 
     calcOptionRows.forEach((row) => {
@@ -162,31 +95,21 @@
       const priceEl = row.querySelector('.calc-option-price');
       const nameEl = row.querySelector('.calc-option-name');
       const std = Number(row.dataset.std || 0);
-      const grs = Number(row.dataset.grs || std);
-      const activePrice = isGrassroots ? grs : std;
 
       if (priceEl) {
-        priceEl.textContent = formatHKD(activePrice);
+        priceEl.textContent = formatHKD(std);
       }
 
       const checked = Boolean(checkbox && checkbox.checked);
       row.classList.toggle('is-selected', checked);
 
       if (checked && nameEl) {
-        total += activePrice;
-        totalStd += std;
-        selectedItems.push({ name: nameEl.textContent.trim(), price: activePrice });
+        total += std;
+        selectedItems.push({ name: nameEl.textContent.trim(), price: std });
       }
     });
 
-    const saving = Math.max(0, totalStd - total);
-    lastCalcSummary = { items: selectedItems, total, saving, isGrassroots };
-
-    if (summaryTierEl) {
-      summaryTierEl.textContent = isGrassroots
-        ? '目前套用：基層家庭優惠價'
-        : '目前套用：標準收費';
-    }
+    lastCalcSummary = { items: selectedItems, total };
 
     if (summaryListEl) {
       if (selectedItems.length === 0) {
@@ -201,20 +124,8 @@
     if (totalAmountEl) {
       totalAmountEl.textContent = formatHKD(total);
     }
-
-    if (savingRowEl && savingAmountEl) {
-      if (isGrassroots && saving > 0) {
-        savingRowEl.style.display = 'flex';
-        savingAmountEl.textContent = '-' + formatHKD(saving) + ' / 月';
-      } else {
-        savingRowEl.style.display = 'none';
-      }
-    }
   }
 
-  if (calcGrassrootsToggle) {
-    calcGrassrootsToggle.addEventListener('change', recalculateEstimate);
-  }
   calcOptionRows.forEach((row) => {
     const cb = row.querySelector('input[type="checkbox"]');
     if (cb) cb.addEventListener('change', recalculateEstimate);
@@ -230,15 +141,10 @@
         interestInput.value = lastCalcSummary.items.map((i) => i.name).join(' ＋ ');
       }
       if (feeTypeSelect) {
-        feeTypeSelect.value = lastCalcSummary.isGrassroots
-          ? '基層家庭優惠價（查詢申請）'
-          : '標準收費';
+        feeTypeSelect.value = '一般課程查詢';
       }
       if (notesTextarea && lastCalcSummary.items.length > 0) {
-        const tierLabel = lastCalcSummary.isGrassroots ? '基層家庭優惠價' : '標準收費';
-        notesTextarea.value = `【學費試算組合】${tierLabel}｜預算每月合計 ${formatHKD(lastCalcSummary.total)}` +
-          (lastCalcSummary.saving > 0 ? `（基層優惠節省 ${formatHKD(lastCalcSummary.saving)}）` : '') +
-          '。希望預約初步諮詢及了解名額。';
+        notesTextarea.value = `【學費試算組合】預算每月合計 ${formatHKD(lastCalcSummary.total)}。希望預約初步諮詢及了解名額。`;
       }
       document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
       setTimeout(() => document.getElementById('parent-name')?.focus(), 450);
@@ -312,7 +218,7 @@
         `聯絡人：${parentName}`,
         `聯絡電話／WhatsApp：${contactPhone}`,
         `學生年級／對象：${childGrade}`,
-        `收費類別：${feeType}`,
+        `查詢類別：${feeType}`,
         `查詢課程／服務：${interestProgram}`,
         `補充說明：${inquiryNotes || '（無）'}`
       ].join('\n');
@@ -370,12 +276,12 @@
   const FALLBACK_NEWS = [
     {
       id: 'homework-specialty-2026',
-      title: '小學功課輔導及專科班 現正招生',
+      title: '小學功課輔導及專科小組 現正招生',
       date: '2026-12-24',
       category: '課程招生',
-      summary: '心理學家督導・4–6 人小班教學。功課輔導班（P1–P6）設星期一至五 3:30–5:30pm 及 5:30–7:30pm；專科班設星期六早上時段，備有基層家庭優惠。',
+      summary: '心理學家督導・4–6 人小組指導。小學功課輔導小組（P1–P6）設星期一至五 3:30–5:30pm 及 5:30–7:30pm；小學專科小組設星期六早上時段。為支援基層學生，家長可申請基層助學優惠，詳情可聯絡我們查詢。',
       poster: 'assets/posters/homework-specialty-2026.jpg',
-      programName: '小學功課輔導班（P1–P6）／小學專科班'
+      programName: '小學功課輔導小組（P1–P6）／小學專科小組'
     },
     {
       id: 'home-tutoring-2026',
@@ -585,4 +491,3 @@
   window.addEventListener('scroll', updateActiveNav, { passive: true });
   updateActiveNav();
 })();
-
