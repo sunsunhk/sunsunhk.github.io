@@ -40,6 +40,7 @@
 
       <nav aria-label="主要導覽">
         <ul class="nav-links" id="desktop-nav">
+          <li><a href="#news">最新消息</a></li>
           <li><a href="#programs">核心服務與收費</a></li>
           <li><a href="#calculator">學費試算器</a></li>
           <li><a href="#about">教學理念</a></li>
@@ -70,6 +71,7 @@
 
   <!-- Mobile Drawer -->
   <nav class="mobile-drawer" id="mobile-drawer" aria-label="行動版導覽">
+    <a href="#news">最新消息</a>
     <a href="#programs">核心服務與收費</a>
     <a href="#calculator">學費試算器</a>
     <a href="#about">教學理念</a>
@@ -122,6 +124,26 @@
               <span>小班教學 · 設獨立情緒冷靜角</span>
             </figcaption>
           </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest News & Posters -->
+    <section class="section section-sky" id="news">
+      <div class="container">
+        <div class="section-head-split">
+          <div class="section-head">
+            <p class="eyebrow">Latest News &amp; Posters</p>
+            <h2 class="section-title">最新消息及課程海報</h2>
+            <p class="section-desc">
+              即時查閱最新招生海報、課程時間及活動資訊；點擊任何海報即可放大瀏覽高清內容。
+            </p>
+          </div>
+          <div class="filter-tabs" id="news-filter-tabs" role="tablist" aria-label="最新消息分類"></div>
+        </div>
+
+        <div class="news-grid" id="news-grid" aria-live="polite">
+          <div class="news-empty">正在載入最新消息及海報……</div>
         </div>
       </div>
     </section>
@@ -828,7 +850,7 @@
         <div class="footer-col">
           <h4>核心服務</h4>
           <ul>
-            <li><a href="#programs">小班功課輔導班（低小／高小）</a></li>
+            <li><a href="#programs">小學功課輔導班（P1–P6）</a></li>
             <li><a href="#programs">專科精進班（4人小班）</a></li>
             <li><a href="#programs">小學上門一對一補習</a></li>
             <li><a href="#programs">專注力／社交情緒訓練小組</a></li>
@@ -840,6 +862,7 @@
         <div class="footer-col">
           <h4>快速導覽</h4>
           <ul>
+            <li><a href="#news">最新消息及課程海報</a></li>
             <li><a href="#calculator">每月學費及優惠試算器</a></li>
             <li><a href="#about">心理學家督導與教學理念</a></li>
             <li><a href="#faq">家長常見問題 FAQ</a></li>
@@ -850,10 +873,35 @@
 
       <div class="footer-bottom">
         <span>© 2026 SUN SUN LEARNING CENTER 莘莘學社. All rights reserved.</span>
-        <span>SUN SUN LEARNING CENTER · 教育及心理支援</span>
+        <span>
+          SUN SUN LEARNING CENTER · 教育及心理支援 ·
+          <a href="admin.html" style="text-decoration: underline; color: rgba(255,255,255,0.78);">海報發佈管理</a>
+        </span>
       </div>
     </div>
   </footer>
+
+  <!-- Full-Screen Poster Lightbox -->
+  <div class="lightbox" id="poster-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox-dialog">
+      <button type="button" class="lightbox-close" id="lightbox-close-btn" aria-label="關閉海報預覽">×</button>
+      <div class="lightbox-media">
+        <img id="lightbox-img" src="assets/posters/homework-specialty-2026.jpg" alt="海報高清預覽" />
+      </div>
+      <div class="lightbox-info">
+        <div class="news-meta">
+          <span class="program-tag" id="lightbox-category">課程招生</span>
+          <span class="news-date" id="lightbox-date"></span>
+        </div>
+        <h3 id="lightbox-title"></h3>
+        <p id="lightbox-summary"></p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="lightbox-inquire-btn">查詢此海報課程</button>
+          <a href="#" download class="btn btn-secondary btn-sm" id="lightbox-download-link">下載海報圖片</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>海報及最新消息發佈管理｜SUN SUN LEARNING CENTER 莘莘學社</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-wrap {
+      padding: 2.5rem 0 4.5rem;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .admin-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-card h2 {
+      margin: 0 0 0.45rem;
+      font-size: 1.25rem;
+      color: var(--book-navy);
+    }
+
+    .admin-sub {
+      margin: 0 0 1.25rem;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .token-bar {
+      background: var(--sun-gold-tint);
+      border: 1px solid #f0d78c;
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .token-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 0.65rem;
+    }
+
+    .token-row input {
+      flex: 1 1 280px;
+      padding: 0.72rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line-strong);
+      background: #ffffff;
+      font-size: 0.92rem;
+    }
+
+    .token-help {
+      margin-top: 0.85rem;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .token-help summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--book-navy);
+    }
+
+    .token-help ol {
+      margin: 0.55rem 0 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .dropzone {
+      position: relative;
+      border: 2px dashed var(--book-sky);
+      border-radius: var(--radius-md);
+      background: var(--sky-mist);
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+
+    .dropzone:hover,
+    .dropzone.is-dragover {
+      background: #e3f3fd;
+      border-color: var(--book-navy);
+    }
+
+    .dropzone input[type='file'] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .preview-box {
+      margin-top: 1rem;
+      display: none;
+      text-align: center;
+    }
+
+    .preview-box.is-visible {
+      display: block;
+    }
+
+    .preview-box img {
+      max-height: 280px;
+      width: auto;
+      margin-inline: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .status-banner.is-info {
+      display: block;
+      background: var(--sky-mist);
+      border: 1px solid #b9def8;
+      color: var(--book-navy);
+    }
+
+    .status-banner.is-ok {
+      display: block;
+      background: #eef9f2;
+      border: 1px solid #9be0b5;
+      color: #14532d;
+    }
+
+    .status-banner.is-err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .manage-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .manage-item {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+      padding: 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--paper);
+    }
+
+    .manage-item img {
+      width: 76px;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .manage-item h3 {
+      margin: 0 0 0.25rem;
+      font-size: 0.98rem;
+      color: var(--book-navy);
+    }
+
+    .manage-item p {
+      margin: 0 0 0.55rem;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .manage-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .btn-xs {
+      padding: 0.35rem 0.72rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger {
+      background: #fff5f5;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    @media (max-width: 920px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link">
+        <img src="assets/emblem.png" alt="莘莘學社標誌" class="brand-emblem" />
+        <span class="brand-text">
+          <span class="brand-en">SUN SUN LEARNING CENTER</span>
+          <span class="brand-zh">海報及最新消息發佈管理</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <a href="index.html#news" class="btn btn-secondary btn-sm">返回首頁最新消息</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <div class="container">
+      <!-- GitHub Token Setup -->
+      <section class="token-bar" aria-label="GitHub 權杖設定">
+        <strong style="color: var(--book-navy);">步驟 1：輸入 GitHub 發佈權杖（僅儲存於你自己的瀏覽器，不會公開）</strong>
+        <div class="token-row">
+          <input
+            type="password"
+            id="gh-token-input"
+            placeholder="貼上 GitHub Fine-grained Personal Access Token (github_pat_...)"
+            autocomplete="off"
+          />
+          <button type="button" class="btn btn-navy btn-sm" id="save-token-btn">儲存並驗證權限</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="clear-token-btn">清除權杖</button>
+        </div>
+        <div class="status-banner" id="token-status"></div>
+        <details class="token-help">
+          <summary>第一次使用？3 步建立專用發佈權杖（約 1 分鐘）</summary>
+          <ol>
+            <li>登入 GitHub 後前往 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color: var(--book-sky); text-decoration: underline;">GitHub Fine-grained Token 建立頁</a>。</li>
+            <li>Resource owner 選 <strong>sunsunhk</strong> → Repository access 選 <strong>Only select repositories</strong> 並勾選 <strong>sunsunhk.github.io</strong>。</li>
+            <li>在 Repository permissions 將 <strong>Contents</strong> 設為 <strong>Read and write</strong>，按 Generate token 並複製貼上到上方即可。</li>
+          </ol>
+        </details>
+      </section>
+
+      <div class="admin-grid">
+        <!-- Upload & Publish New Poster -->
+        <section class="admin-card">
+          <h2>步驟 2：上載及發佈新海報</h2>
+          <p class="admin-sub">選擇海報圖片並填寫標題與簡介，點擊發佈後約 1 分鐘自動顯示於首頁「最新消息」。</p>
+
+          <form id="publish-form" novalidate>
+            <div class="form-grid">
+              <div class="field field-full">
+                <label for="poster-file">海報圖片（JPG / PNG / WebP，建議 5MB 以下）*</label>
+                <div class="dropzone" id="poster-dropzone">
+                  <input type="file" id="poster-file" accept="image/jpeg,image/png,image/webp" required />
+                  <strong style="color: var(--book-navy); display: block;">點擊選擇或拖放海報圖片到此處</strong>
+                  <span style="font-size: 0.85rem; color: var(--ink-muted);" id="poster-file-label">尚未選擇檔案</span>
+                </div>
+                <div class="preview-box" id="poster-preview-box">
+                  <img id="poster-preview-img" src="assets/posters/homework-specialty-2026.jpg" alt="海報預覽" />
+                </div>
+              </div>
+
+              <div class="field field-full">
+                <label for="news-title">消息標題 *</label>
+                <input type="text" id="news-title" placeholder="例如：星期六專注力及社交情緒訓練 現正接受報名" required />
+              </div>
+
+              <div class="field">
+                <label for="news-category">分類標籤</label>
+                <select id="news-category">
+                  <option value="課程招生">課程招生</option>
+                  <option value="最新服務">最新服務</option>
+                  <option value="活動預告">活動預告</option>
+                  <option value="中心通告">中心通告</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="news-date">發佈日期</label>
+                <input type="date" id="news-date" />
+              </div>
+
+              <div class="field field-full">
+                <label for="news-summary">內容簡介 *</label>
+                <textarea id="news-summary" placeholder="簡短說明時間、對象、優惠或重點資訊……" required></textarea>
+              </div>
+
+              <div class="field field-full">
+                <label for="news-program">查詢表格預填課程名稱（選填）</label>
+                <input type="text" id="news-program" placeholder="留空則自動使用上方消息標題" />
+              </div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 1rem;">
+              <button type="submit" class="btn btn-primary" id="publish-btn">立即上載並發佈至網站</button>
+              <button type="reset" class="btn btn-secondary btn-sm">清空表單</button>
+            </div>
+            <div class="status-banner" id="publish-status"></div>
+          </form>
+        </section>
+
+        <!-- Manage Existing Posters -->
+        <section class="admin-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.45rem;">
+            <h2 style="margin: 0;">已發佈海報管理</h2>
+            <button type="button" class="btn btn-secondary btn-xs" id="refresh-list-btn">重新整理</button>
+          </div>
+          <p class="admin-sub">可隨時調整海報先後次序或將過期海報下架。</p>
+          <div class="status-banner" id="manage-status" style="margin-top: 0; margin-bottom: 1rem;"></div>
+          <div class="manage-list" id="manage-list">
+            <div class="news-empty">正在載入已發佈的海報……</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const REPO_OWNER = 'sunsunhk';
+      const REPO_NAME = 'sunsunhk.github.io';
+      const BRANCH = 'main';
+      const NEWS_PATH = 'data/news.json';
+      const STORAGE_KEY = 'sunsunhk_gh_pat';
+
+      const tokenInput = document.getElementById('gh-token-input');
+      const saveTokenBtn = document.getElementById('save-token-btn');
+      const clearTokenBtn = document.getElementById('clear-token-btn');
+      const tokenStatus = document.getElementById('token-status');
+
+      const publishForm = document.getElementById('publish-form');
+      const posterFileInput = document.getElementById('poster-file');
+      const posterDropzone = document.getElementById('poster-dropzone');
+      const posterFileLabel = document.getElementById('poster-file-label');
+      const previewBox = document.getElementById('poster-preview-box');
+      const previewImg = document.getElementById('poster-preview-img');
+      const dateInput = document.getElementById('news-date');
+      const publishBtn = document.getElementById('publish-btn');
+      const publishStatus = document.getElementById('publish-status');
+
+      const manageListEl = document.getElementById('manage-list');
+      const manageStatus = document.getElementById('manage-status');
+      const refreshListBtn = document.getElementById('refresh-list-btn');
+
+      // Default date to today
+      const today = new Date();
+      dateInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+      function showStatus(el, type, msg) {
+        if (!el) return;
+        el.className = 'status-banner' + (type ? ' is-' + type : '');
+        el.textContent = msg;
+      }
+
+      function getToken() {
+        return (tokenInput.value || localStorage.getItem(STORAGE_KEY) || '').trim();
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        bytes.forEach((b) => (bin += String.fromCharCode(b)));
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const bin = atob(b64.replace(/\s/g, ''));
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            resolve(res.split(',')[1] || '');
+          };
+          reader.onerror = () => reject(new Error('讀取圖片失敗'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function ghRequest(path, options = {}) {
+        const token = getToken();
+        const headers = Object.assign(
+          { Accept: 'application/vnd.github+json' },
+          token ? { Authorization: `Bearer ${token}` } : {},
+          options.headers || {}
+        );
+        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/${path}`, {
+          ...options,
+          headers
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.message || `GitHub API 錯誤 (${res.status})`);
+        }
+        return data;
+      }
+
+      async function fetchNewsFromRepo() {
+        const token = getToken();
+        if (token) {
+          const fileData = await ghRequest(`contents/${NEWS_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+          const parsed = JSON.parse(base64ToUtf8(fileData.content));
+          return { items: Array.isArray(parsed) ? parsed : [], sha: fileData.sha };
+        }
+        const res = await fetch(`${NEWS_PATH}?v=${Date.now()}`, { cache: 'no-store' });
+        const parsed = res.ok ? await res.json() : [];
+        return { items: Array.isArray(parsed) ? parsed : [], sha: null };
+      }
+
+      async function saveNewsJson(items, sha, commitMsg) {
+        const content = utf8ToBase64(JSON.stringify(items, null, 2) + '\n');
+        const body = { message: commitMsg, content, branch: BRANCH };
+        if (sha) body.sha = sha;
+        return ghRequest(`contents/${NEWS_PATH}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let currentItems = [];
+      let currentSha = null;
+
+      async function loadManageList() {
+        showStatus(manageStatus, '', '');
+        try {
+          const { items, sha } = await fetchNewsFromRepo();
+          currentItems = items;
+          currentSha = sha;
+          renderManageList();
+        } catch (err) {
+          manageListEl.innerHTML = `<div class="news-empty">載入失敗：${escapeHtml(err.message)}</div>`;
+        }
+      }
+
+      function renderManageList() {
+        if (!currentItems.length) {
+          manageListEl.innerHTML = '<div class="news-empty">目前沒有已發佈的海報。</div>';
+          return;
+        }
+        manageListEl.innerHTML = currentItems
+          .map(
+            (item, i) => `
+              <div class="manage-item">
+                <img src="${escapeHtml(item.poster)}" alt="${escapeHtml(item.title)}" />
+                <div>
+                  <h3>${escapeHtml(item.title)}</h3>
+                  <p>${escapeHtml(item.category || '')} · ${escapeHtml(item.date || '')}<br />${escapeHtml(item.summary || '')}</p>
+                  <div class="manage-btns">
+                    ${i > 0 ? `<button type="button" class="btn btn-secondary btn-xs" data-move="${i}" data-dir="-1">上移</button>` : ''}
+                    ${i < currentItems.length - 1 ? `<button type="button" class="btn btn-secondary btn-xs" data-move="${i}" data-dir="1">下移</button>` : ''}
+                    <button type="button" class="btn btn-danger btn-xs" data-del="${i}">下架刪除</button>
+                  </div>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+
+        manageListEl.querySelectorAll('[data-move]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!getToken()) {
+              showStatus(manageStatus, 'err', '請先於上方輸入並儲存 GitHub 發佈權杖。');
+              return;
+            }
+            const idx = Number(btn.dataset.move);
+            const dir = Number(btn.dataset.dir);
+            const target = idx + dir;
+            if (target < 0 || target >= currentItems.length) return;
+            try {
+              showStatus(manageStatus, 'info', '正在更新海報排序……');
+              const fresh = await fetchNewsFromRepo();
+              const arr = fresh.items;
+              [arr[idx], arr[target]] = [arr[target], arr[idx]];
+              await saveNewsJson(arr, fresh.sha, 'Reorder latest news posters');
+              await loadManageList();
+              showStatus(manageStatus, 'ok', '已更新排序！網站約 1 分鐘內自動生效。');
+            } catch (err) {
+              showStatus(manageStatus, 'err', '更新失敗：' + err.message);
+            }
+          });
+        });
+
+        manageListEl.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!getToken()) {
+              showStatus(manageStatus, 'err', '請先於上方輸入並儲存 GitHub 發佈權杖。');
+              return;
+            }
+            const idx = Number(btn.dataset.del);
+            const target = currentItems[idx];
+            if (!confirm(`確定要下架「${target.title}」嗎？`)) return;
+            try {
+              showStatus(manageStatus, 'info', '正在下架海報……');
+              const fresh = await fetchNewsFromRepo();
+              fresh.items.splice(idx, 1);
+              await saveNewsJson(fresh.items, fresh.sha, `Remove poster: ${target.title}`);
+              await loadManageList();
+              showStatus(manageStatus, 'ok', '已成功下架！網站約 1 分鐘內自動更新。');
+            } catch (err) {
+              showStatus(manageStatus, 'err', '下架失敗：' + err.message);
+            }
+          });
+        });
+      }
+
+      // Token load/save
+      const savedToken = localStorage.getItem(STORAGE_KEY);
+      if (savedToken) {
+        tokenInput.value = savedToken;
+        showStatus(tokenStatus, 'ok', '已載入本機儲存的 GitHub 權杖，可直接上載及管理海報。');
+      }
+
+      saveTokenBtn.addEventListener('click', async () => {
+        const token = tokenInput.value.trim();
+        if (!token) {
+          showStatus(tokenStatus, 'err', '請先貼上 GitHub 發佈權杖。');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY, token);
+        showStatus(tokenStatus, 'info', '正在驗證 sunsunhk/sunsunhk.github.io 存取權限……');
+        try {
+          const repo = await ghRequest('');
+          if (repo.permissions && !repo.permissions.push) {
+            throw new Error('此權杖缺少寫入權限（Contents: Read and write）');
+          }
+          showStatus(tokenStatus, 'ok', '驗證成功！你現在可以直接上載、排序及下架網站海報。');
+          await loadManageList();
+        } catch (err) {
+          showStatus(tokenStatus, 'err', '驗證失敗：' + err.message);
+        }
+      });
+
+      clearTokenBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        tokenInput.value = '';
+        showStatus(tokenStatus, 'info', '已從此瀏覽器清除 GitHub 權杖。');
+      });
+
+      // File preview & drag-drop
+      function updateFilePreview(file) {
+        if (!file) {
+          posterFileLabel.textContent = '尚未選擇檔案';
+          previewBox.classList.remove('is-visible');
+          return;
+        }
+        posterFileLabel.textContent = `${file.name}（${(file.size / 1024).toFixed(0)} KB）`;
+        previewImg.src = URL.createObjectURL(file);
+        previewBox.classList.add('is-visible');
+      }
+
+      posterFileInput.addEventListener('change', () => {
+        updateFilePreview(posterFileInput.files?.[0]);
+      });
+
+      ['dragenter', 'dragover'].forEach((ev) => {
+        posterDropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          posterDropzone.classList.add('is-dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach((ev) => {
+        posterDropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          posterDropzone.classList.remove('is-dragover');
+        });
+      });
+
+      // Publish new poster
+      publishForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const token = getToken();
+        if (!token) {
+          showStatus(publishStatus, 'err', '請先於步驟 1 輸入並儲存 GitHub 發佈權杖。');
+          return;
+        }
+        const file = posterFileInput.files?.[0];
+        const title = document.getElementById('news-title').value.trim();
+        const category = document.getElementById('news-category').value;
+        const date = dateInput.value || today.toISOString().slice(0, 10);
+        const summary = document.getElementById('news-summary').value.trim();
+        const programName = document.getElementById('news-program').value.trim() || title;
+
+        if (!file) {
+          showStatus(publishStatus, 'err', '請選擇要上載的海報圖片檔案。');
+          return;
+        }
+        if (file.size > 6 * 1024 * 1024) {
+          showStatus(publishStatus, 'err', '圖片檔案過大（超過 6MB），請先壓縮至 JPG 後再上載。');
+          return;
+        }
+        if (!title || !summary) {
+          showStatus(publishStatus, 'err', '請填寫消息標題及內容簡介。');
+          return;
+        }
+
+        publishBtn.disabled = true;
+        try {
+          showStatus(publishStatus, 'info', '步驟 1/2：正在上載海報圖片至 GitHub……');
+          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+          const stamp = Date.now();
+          const posterPath = `assets/posters/poster-${stamp}.${ext}`;
+          const imgB64 = await fileToBase64(file);
+
+          await ghRequest(`contents/${posterPath}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: `Upload poster: ${title}`,
+              content: imgB64,
+              branch: BRANCH
+            })
+          });
+
+          showStatus(publishStatus, 'info', '步驟 2/2：正在更新最新消息清單（data/news.json）……');
+          const fresh = await fetchNewsFromRepo();
+          const newItem = {
+            id: `post-${stamp}`,
+            title,
+            date,
+            category,
+            summary,
+            poster: posterPath,
+            programName
+          };
+          fresh.items.unshift(newItem);
+          await saveNewsJson(fresh.items, fresh.sha, `Publish news poster: ${title}`);
+
+          publishForm.reset();
+          dateInput.value = date;
+          updateFilePreview(null);
+          await loadManageList();
+          showStatus(publishStatus, 'ok', '發佈成功！GitHub Pages 約 30–60 秒後便會於首頁「最新消息」顯示這張海報。');
+        } catch (err) {
+          showStatus(publishStatus, 'err', '發佈失敗：' + err.message);
+        } finally {
+          publishBtn.disabled = false;
+        }
+      });
+
+      publishForm.addEventListener('reset', () => {
+        setTimeout(() => {
+          updateFilePreview(null);
+          showStatus(publishStatus, '', '');
+        }, 0);
+      });
+
+      refreshListBtn.addEventListener('click', loadManageList);
+      loadManageList();
+    })();
+  </script>
+</body>
+</html>

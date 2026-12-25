@@ -353,7 +353,200 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Scroll Reveal & Active Nav Link Highlight
+     7. Latest News & Poster Lightbox (loaded dynamically from data/news.json)
+     ------------------------------------------------------------------------ */
+  const newsGridEl = document.getElementById('news-grid');
+  const newsFilterTabsEl = document.getElementById('news-filter-tabs');
+  const lightboxEl = document.getElementById('poster-lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxTitle = document.getElementById('lightbox-title');
+  const lightboxSummary = document.getElementById('lightbox-summary');
+  const lightboxCategory = document.getElementById('lightbox-category');
+  const lightboxDate = document.getElementById('lightbox-date');
+  const lightboxDownload = document.getElementById('lightbox-download-link');
+  const lightboxInquireBtn = document.getElementById('lightbox-inquire-btn');
+  const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
+
+  const FALLBACK_NEWS = [
+    {
+      id: 'homework-specialty-2026',
+      title: '小學功課輔導及專科班 現正招生',
+      date: '2026-12-24',
+      category: '課程招生',
+      summary: '心理學家督導・4–6 人小班教學。功課輔導班（P1–P6）設星期一至五 3:30–5:30pm 及 5:30–7:30pm；專科班設星期六早上時段，備有基層家庭優惠。',
+      poster: 'assets/posters/homework-specialty-2026.jpg',
+      programName: '小學功課輔導班（P1–P6）／小學專科班'
+    },
+    {
+      id: 'home-tutoring-2026',
+      title: '小學上門一對一補習 歡迎查詢配對',
+      date: '2026-12-24',
+      category: '最新服務',
+      summary: '嚴選經培訓大學生導師上門授課，並由心理學家團隊每月督導。收費透明 HK$230/小時，不設額外中介費，彈性自訂每週上課堂數。',
+      poster: 'assets/posters/home-tutoring-2026.jpg',
+      programName: '小學上門一對一補習'
+    }
+  ];
+
+  let allNewsItems = [];
+  let activeNewsCategory = 'all';
+  let currentLightboxItem = null;
+
+  function formatDateZh(isoStr) {
+    if (!isoStr) return '';
+    const parts = String(isoStr).split('-');
+    if (parts.length === 3) {
+      return `${parts[0]}年${Number(parts[1])}月${Number(parts[2])}日`;
+    }
+    return isoStr;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function openLightbox(item) {
+    if (!lightboxEl || !item) return;
+    currentLightboxItem = item;
+    if (lightboxImg) {
+      lightboxImg.src = item.poster;
+      lightboxImg.alt = item.title || '海報預覽';
+    }
+    if (lightboxTitle) lightboxTitle.textContent = item.title || '';
+    if (lightboxSummary) lightboxSummary.textContent = item.summary || '';
+    if (lightboxCategory) lightboxCategory.textContent = item.category || '最新消息';
+    if (lightboxDate) lightboxDate.textContent = formatDateZh(item.date);
+    if (lightboxDownload) lightboxDownload.href = item.poster;
+    lightboxEl.hidden = false;
+    lightboxEl.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    lightboxCloseBtn?.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightboxEl) return;
+    lightboxEl.classList.remove('is-open');
+    lightboxEl.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function inquireAboutNewsItem(item) {
+    if (!item || !interestInput) return;
+    interestInput.value = item.programName || item.title || '';
+    closeLightbox();
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => interestInput.focus(), 450);
+  }
+
+  lightboxCloseBtn?.addEventListener('click', closeLightbox);
+  lightboxEl?.addEventListener('click', (e) => {
+    if (e.target === lightboxEl) closeLightbox();
+  });
+  lightboxInquireBtn?.addEventListener('click', () => {
+    if (currentLightboxItem) inquireAboutNewsItem(currentLightboxItem);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lightboxEl?.classList.contains('is-open')) {
+      closeLightbox();
+    }
+  });
+
+  function renderNewsFilterTabs() {
+    if (!newsFilterTabsEl) return;
+    const cats = Array.from(new Set(allNewsItems.map((i) => i.category).filter(Boolean)));
+    if (cats.length <= 1) {
+      newsFilterTabsEl.innerHTML = '';
+      return;
+    }
+    const buttons = [{ key: 'all', label: `全部消息 (${allNewsItems.length})` }].concat(
+      cats.map((c) => ({ key: c, label: c }))
+    );
+    newsFilterTabsEl.innerHTML = buttons
+      .map(
+        (b) =>
+          `<button type="button" class="filter-btn${b.key === activeNewsCategory ? ' is-active' : ''}" data-news-cat="${escapeHtml(b.key)}" role="tab" aria-selected="${b.key === activeNewsCategory}">${escapeHtml(b.label)}</button>`
+      )
+      .join('');
+
+    newsFilterTabsEl.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeNewsCategory = btn.dataset.newsCat || 'all';
+        renderNewsFilterTabs();
+        renderNewsCards();
+      });
+    });
+  }
+
+  function renderNewsCards() {
+    if (!newsGridEl) return;
+    const visible = activeNewsCategory === 'all'
+      ? allNewsItems
+      : allNewsItems.filter((i) => i.category === activeNewsCategory);
+
+    if (visible.length === 0) {
+      newsGridEl.innerHTML = '<div class="news-empty">暫無已發佈的最新消息或海報，敬請期待。</div>';
+      return;
+    }
+
+    newsGridEl.innerHTML = visible
+      .map(
+        (item, idx) => `
+          <article class="news-card" data-news-idx="${idx}">
+            <button type="button" class="news-poster-btn" data-action="zoom" aria-label="放大檢視海報：${escapeHtml(item.title)}">
+              <img src="${escapeHtml(item.poster)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+              <span class="poster-zoom-hint">點擊放大海報</span>
+            </button>
+            <div class="news-body">
+              <div class="news-meta">
+                <span class="program-tag">${escapeHtml(item.category || '最新消息')}</span>
+                <span class="news-date">${escapeHtml(formatDateZh(item.date))}</span>
+              </div>
+              <h3>${escapeHtml(item.title)}</h3>
+              <p>${escapeHtml(item.summary || '')}</p>
+              <div class="news-actions">
+                <button type="button" class="btn btn-navy btn-sm" data-action="zoom">放大檢視</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="inquire">查詢此海報</button>
+              </div>
+            </div>
+          </article>
+        `
+      )
+      .join('');
+
+    newsGridEl.querySelectorAll('.news-card').forEach((cardEl) => {
+      const idx = Number(cardEl.dataset.newsIdx);
+      const item = visible[idx];
+      cardEl.querySelectorAll('[data-action="zoom"]').forEach((btn) => {
+        btn.addEventListener('click', () => openLightbox(item));
+      });
+      cardEl.querySelectorAll('[data-action="inquire"]').forEach((btn) => {
+        btn.addEventListener('click', () => inquireAboutNewsItem(item));
+      });
+    });
+  }
+
+  async function loadNews() {
+    if (!newsGridEl) return;
+    try {
+      const res = await fetch(`data/news.json?v=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      allNewsItems = Array.isArray(data) ? data : FALLBACK_NEWS;
+    } catch {
+      allNewsItems = FALLBACK_NEWS;
+    }
+    renderNewsFilterTabs();
+    renderNewsCards();
+  }
+
+  loadNews();
+
+  /* ------------------------------------------------------------------------
+     8. Scroll Reveal & Active Nav Link Highlight
      ------------------------------------------------------------------------ */
   const revealEls = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
@@ -374,7 +567,7 @@
   }
 
   const navLinks = document.querySelectorAll('#desktop-nav a');
-  const sections = ['programs', 'calculator', 'about', 'faq', 'contact']
+  const sections = ['news', 'programs', 'calculator', 'about', 'faq', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -392,3 +585,4 @@
   window.addEventListener('scroll', updateActiveNav, { passive: true });
   updateActiveNav();
 })();
+
